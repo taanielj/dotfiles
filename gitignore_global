@@ -50,5 +50,11 @@ metals.sbt
 
 # make
 checkmake.ini
-
+.shellcheckrc
 .env
+
+# docker override
+docker-compose.override.yml
+
+#phpactor
+.phpactor.json
