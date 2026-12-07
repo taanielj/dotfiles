@@ -20,6 +20,22 @@
                         ]
                     },
                     {
+                        "description": "Open Rex with Ctrl-Alt-R",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "r",
+                                    "modifiers": {
+                                        "mandatory": ["command", "option"],
+                                        "optional": ["caps_lock"]
+                                    }
+                                },
+                                "to": [{ "shell_command": "open -a Rex" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "description": "Zen: Option + Up/Down to previous/next tab",
                         "manipulators": [
                             {
@@ -235,7 +251,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -265,7 +282,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -326,7 +344,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -356,7 +375,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -386,7 +406,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -416,7 +437,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -451,7 +473,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -481,7 +504,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -511,7 +535,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -541,7 +566,8 @@
                                             "^org\\.alacritty$",
                                             "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.mitchellh\\.ghostty$",
-                                            "^dev\\.herdr\\.app$"
+                                            "^dev\\.herdr\\.app$",
+                                            "^com\\.superlogical\\.rex$"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }

@@ -83,6 +83,9 @@ unset mise_bin
 
 export COLORTERM=truecolor
 
+# Claude Code keeps images off in Rex unless this is set; Rex speaks the kitty graphics protocol
+[[ $TERM_PROGRAM == rex ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
+
 # kitty's shell integration sets a bar cursor itself; other terminals need this
 _prompt_cursor_bar() { printf '\e[5 q' }
 precmd_functions+=(_prompt_cursor_bar)

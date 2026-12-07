@@ -1,7 +1,8 @@
 -- Window navigation and resize.
 -- herdr-splits handles the window keys inside herdr, and smart-splits handles the window keys
 -- everywhere else.
--- At nvim's edge inside the Herdr app, the app's keys mod handles the window keys.
+-- At nvim's edge inside the Herdr app, the app's keys mod handles the window keys, and inside
+-- Rex the nav_outside and resize_outside actions in ~/.config/rex/init.lua do.
 -- herdr-splits resizes by a fraction of the pane. smart-splits resizes by cells.
 local M = {}
 
@@ -71,6 +72,11 @@ function M.move(dir)
         app.run("keys.go-" .. dir)
         return
     end
+    local rex = require("lib.rex")
+    if rex.inside() and at_nvim_edge({ dir }) then
+        rex.run("nav_outside", { direction = dir })
+        return
+    end
     if at_outer_edge({ dir }) and hammerspoon(("focusWindow('%s')"):format(dir)) then
         return
     end
@@ -83,6 +89,11 @@ function M.resize(dir, fine)
     local app = require("lib.herdr_app")
     if app.inside() and at_nvim_edge(AXIS[dir]) then
         app.run("keys.resize-outside-" .. dir .. (fine and "-fine" or ""))
+        return
+    end
+    local rex = require("lib.rex")
+    if rex.inside() and at_nvim_edge(AXIS[dir]) then
+        rex.run("resize_outside", { direction = dir, fine = fine == true })
         return
     end
     if at_outer_edge(AXIS[dir]) and hammerspoon(("resizeWindow('%s', %s)"):format(dir, fine and 0.01 or "nil")) then

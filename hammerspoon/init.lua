@@ -1,9 +1,9 @@
 -- Moves focus to the macOS window in a direction (cmd+hjkl) and resizes the
 -- focused window (alt+hjkl, alt+shift+hjkl for one percent of the screen).
--- - The keys are off while a window running herdr or the Herdr app is in front.
---   The terminals send cmd+hjkl to herdr as ctrl+hjkl, and the Herdr app binds
---   cmd+hjkl itself.
--- - herdr, the Herdr app and nvim call focusWindow and resizeWindow through
+-- - The keys are off while a window running herdr, the Herdr app or Rex is in
+--   front. The terminals send cmd+hjkl to herdr as ctrl+hjkl, and the Herdr app
+--   and Rex (~/.config/rex/init.lua) bind cmd+hjkl themselves.
+-- - herdr, the Herdr app, Rex and nvim call focusWindow and resizeWindow through
 --   `hs -c` when they have no pane in that direction.
 
 require("hs.ipc") -- serves the hs command the cask links into /opt/homebrew/bin
@@ -31,16 +31,17 @@ keepAlive.configWatcher = hs.pathwatcher
 local TERMINALS = { "Ghostty", "kitty" }
 local HERDR_TITLE = "herdr · " -- how herdr's ui.window_title (herdr/tui/config.toml) starts
 local HERDR_APP = "dev.herdr.app" -- the Herdr desktop app's bundle id (herdr/app/)
+local REX_APP = "com.superlogical.rex" -- Rex's bundle id
 local STEP = 0.05 -- fraction of the screen per resize press
 local FINE_STEP = 0.01
 local TOUCH = 10 -- px; windows this close share a border
 
 ---@param win? hs.window
----@return boolean herdr or the Herdr app runs the window, so it gets the keys first
+---@return boolean herdr, the Herdr app or Rex runs the window, and gets the keys first
 local function runsHerdr(win)
     local app = win and win:application()
     if app == nil then return false end
-    if app:bundleID() == HERDR_APP then return true end
+    if app:bundleID() == HERDR_APP or app:bundleID() == REX_APP then return true end
     return hs.fnutils.contains(TERMINALS, app:name()) and win:title():sub(1, #HERDR_TITLE) == HERDR_TITLE
 end
 
