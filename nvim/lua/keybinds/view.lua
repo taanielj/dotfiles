@@ -22,6 +22,7 @@ map({
     { "n", "<leader>n", function() Snacks.scratch() end,                          "Scratch buffer" },
     { "n", "<leader>N", function() Snacks.scratch.select() end,                   "Pick a scratch buffer" },
     { "n", "<leader>gg", function() require("ui.lazygit").open() end,             "LazyGit" },
+    { "n", "<leader>gG", function() Snacks.lazygit() end,                         "LazyGit in a float" },
     { "n", { "-", "<BS>" }, "<Cmd>Oil<CR>",                                    "Open parent directory" },
     { "n", "zR",        function() require("lib.folds").set_level(math.huge) end,   "Open all folds" },
     { "n", "zM",        function() require("lib.folds").set_level(0) end,           "Close all folds" },

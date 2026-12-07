@@ -3,7 +3,7 @@
 --   same lazygit from every pane.
 -- - Inside the Herdr app, in the app's lazygit dialog (prefix+g,
 --   herdr/app/mods/keys).
--- - Elsewhere, in a snacks float.
+-- - Elsewhere, in a snacks float. <leader>gG opens that float anywhere.
 local M = {}
 
 ---@return snacks.image.Placement[]

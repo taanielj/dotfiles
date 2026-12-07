@@ -83,7 +83,7 @@ return {
         keys = {
             { "<leader>gd", function() require("ui.diffview").uncommitted() end, desc = "Diff uncommitted changes" },
             {
-                "<leader>gD",
+                "<leader>gm",
                 function() require("ui.diffview").branch() end,
                 desc = "Diff branch against its base",
             },
