@@ -10,7 +10,7 @@ elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
     source_cached /home/linuxbrew/.linuxbrew/bin/brew shellenv
 fi
 
-path=("$HOME/.local/nvim/bin" "$HOME/.local/bin" $path)
+path=("$HOME/.local/nvim/bin" "$HOME/.local/bin" "$HOME/.local/share/mise/shims" $path)
 
 [[ -d "$HOME/Library/Application Support/JetBrains/Toolbox/scripts" ]] &&
     path+=("$HOME/Library/Application Support/JetBrains/Toolbox/scripts")
