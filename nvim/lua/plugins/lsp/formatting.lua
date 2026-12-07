@@ -30,6 +30,8 @@ local formatters_by_ft = {
     sql = { "sqlfmt" },
     jinja = { "sqlfmt" },
     go = { "golangci-lint" },
+    -- phpactor formats PHP but leaves whitespace-only lines
+    php = { "trim_whitespace", lsp_format = "first" },
 }
 for _, ft in ipairs(prettier) do
     formatters_by_ft[ft] = { "prettier" }
@@ -37,7 +39,7 @@ end
 
 return {
     {
-        -- Runs through lsp/format.lua. The LSP formats only where no tool is listed.
+        -- Runs through lsp/format.lua. The LSP formats only where no tool is listed, or where lsp_format says so.
         "stevearc/conform.nvim",
         cmd = "ConformInfo",
         opts = {

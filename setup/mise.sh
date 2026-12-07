@@ -9,6 +9,7 @@ GLOBAL_TOOLS=(
     "go@1.27.3"
     "java@zulu-27"
     "node@26.13.0"
+    "php@8.6.0"
     "poetry@2.5.1"
     "python@3.15"
     "ruby@4.0"

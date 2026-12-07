@@ -204,6 +204,35 @@ return {
                 eslint = {},
                 cssls = {},
                 terraformls = {},
+                -- PHP requests go to one server each: Intelephense navigates, completes and lists symbols,
+                -- phpactor renames, finds implementations and reports PHPStan and phpcs.
+                -- Intelephense's free tier has no rename or implementation.
+                intelephense = {
+                    settings = {
+                        intelephense = {
+                            diagnostics = { enable = false },
+                            format = { enable = false },
+                        },
+                    },
+                    on_init = function(client)
+                        local caps = client.server_capabilities
+                        caps.renameProvider = nil
+                        caps.implementationProvider = nil
+                    end,
+                },
+                phpactor = {
+                    on_init = function(client)
+                        local caps = client.server_capabilities
+                        caps.definitionProvider = nil
+                        caps.referencesProvider = nil
+                        caps.hoverProvider = nil
+                        caps.completionProvider = nil
+                        caps.signatureHelpProvider = nil
+                        caps.documentHighlightProvider = nil
+                        caps.documentSymbolProvider = nil
+                        caps.workspaceSymbolProvider = nil
+                    end,
+                },
             }
 
             for name, cfg in pairs(servers) do

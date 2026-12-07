@@ -46,6 +46,7 @@ MACOS_PACKAGES=(
     "mise"
     "tmux-mem-cpu-load" # tmux.conf status line calls the bare binary; no apt package exists
     "imagemagick"       # snacks.nvim image converts non-PNG formats with magick
+    "libiconv"          # mise's PHP build fails configure without it
     # Homebrew installs the Xcode Command Line Tools, which provide the build toolchain
 )
 
