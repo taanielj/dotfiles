@@ -55,9 +55,9 @@ zinit wait lucid for \
     Aloxaf/fzf-tab \
     atload'_zsh_autosuggest_bind_widgets' zsh-users/zsh-syntax-highlighting
 
-# Turbo mode loads OMZ's git plugin after interactive/*.zsh. Its grm alias would
-# shadow the grm function in interactive/aliases.zsh, and atload removes the alias.
-zinit ice wait'1' lucid atload'unalias grm'
+# Turbo mode loads OMZ's git plugin after interactive/*.zsh. Its grm and gf aliases
+# would shadow the functions in interactive/aliases.zsh, and atload removes the aliases.
+zinit ice wait'1' lucid atload'unalias grm gf'
 zinit snippet OMZP::git
 
 HISTSIZE=1000000

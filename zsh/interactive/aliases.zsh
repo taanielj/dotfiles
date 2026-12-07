@@ -82,6 +82,13 @@ function gsq {
         git commit "$@"
 }
 
+# --force lets a tag moved on origin replace the local one.
+function gf {
+    git fetch --tags --force "$@"
+}
+
+compdef _git gf=git-fetch grm=git-rebase gsq=git-commit
+
 _todo_backend() {
     if command -v rg &>/dev/null; then
         echo rg
