@@ -13,20 +13,14 @@ jsonl() {
     fi
 }
 
-# bat mangles pre-coloured input, so output stays uncoloured here and gets its colours downstream
+# Output stays uncoloured here and gets its colours downstream, because bat mangles pre-coloured input.
+# One jq for the whole stream: a jq per line costs seconds on a 1000-line tail.
+# --unbuffered keeps followed logs streaming.
 _jsonl_pretty() {
-    local line content parsed
-    while IFS= read -r line; do
-        content="$line"
-        # Strip a leading timestamp so JSON detection works
-        if [[ "$line" =~ '^[0-9TZ:.+-]+[[:space:]]+(\{.*\})[[:space:]]*$' ]]; then
-            content="$match[1]"
-        fi
-
-        if [[ "$content" == \{*\} ]] && parsed=$(print -r -- "$content" | jq . 2>/dev/null); then
-            print -r -- "$parsed"
-        else
-            print -r -- "$line"
-        fi
-    done
+    # A leading timestamp is stripped so JSON detection works; lines that don't parse pass through as they are
+    jq -R -r --unbuffered '
+        . as $line
+        | ((capture("^[0-9TZ:.+-]+\\s+(?<json>\\{.*\\})\\s*$").json) // $line) as $content
+        | if ($content | test("^\\{.*\\}$")) then (try ($content | fromjson) catch $line) else $line end
+    '
 }
