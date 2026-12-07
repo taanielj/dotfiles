@@ -91,7 +91,9 @@ async function lazygit(cx) {
   const { cwd, terminal } = focused() ?? {};
   // A Windows folder as lazygit's machine sees it
   const here = cwd && !machineOf(terminal) ? shellPath(cwd) : cwd;
-  await runInDialog(cx, ["lazygit"], { cwd: here ?? undefined, size: 0.9 });
+  // hc run starts it without a shell, and lazygit finds its config through
+  // LG_CONFIG_FILE, which zshrc sets
+  await runInDialog(cx, ["zsh", "-ic", "exec lazygit"], { cwd: here ?? undefined, size: 0.9 });
 }
 
 // The dialog's terminal outlives the spaces the sync closes, because it sits outside every space
