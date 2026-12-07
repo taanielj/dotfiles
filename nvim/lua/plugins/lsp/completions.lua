@@ -17,6 +17,7 @@ return {
                 ["<C-k>"] = {}, -- C-hjkl move between panes
             },
             completion = {
+                menu = { auto_show_delay_ms = 500 },
                 documentation = { auto_show = true, auto_show_delay_ms = 200 },
                 -- Enter accepts only an item navigated to
                 list = { selection = { preselect = false } },
