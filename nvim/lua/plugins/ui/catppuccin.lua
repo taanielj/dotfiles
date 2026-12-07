@@ -20,6 +20,7 @@ return {
                 Folded = { bg = "NONE" },
                 FoldColumn = { fg = "NONE" },
                 NeoTreeDotfile = { fg = "#aaaaaa" },
+                TrailingWhitespace = { bg = "#ed8796" },
             },
             dim_inactive = {
                 enabled = true,

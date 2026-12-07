@@ -40,6 +40,27 @@ vim.api.nvim_create_autocmd("FileType", {
     callback = function() vim.opt_local.conceallevel = 0 end,
 })
 
+-- A match belongs to the window. It is reset whenever the window shows another buffer.
+-- Whitespace just before the cursor stays unflagged while typing a space between words.
+local function flag_trailing_whitespace()
+    if vim.w.trailing_whitespace_match then
+        pcall(vim.fn.matchdelete, vim.w.trailing_whitespace_match)
+        vim.w.trailing_whitespace_match = nil
+    end
+    if vim.bo.buftype == "" and vim.bo.modifiable then
+        vim.w.trailing_whitespace_match = vim.fn.matchadd("TrailingWhitespace", [[\s\+\%#\@<!$]])
+    end
+end
+vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "TermOpen", "OptionSet" }, {
+    group = augroup("trailing_whitespace"),
+    callback = function(args)
+        if args.event == "OptionSet" and args.match ~= "buftype" and args.match ~= "modifiable" then
+            return
+        end
+        flag_trailing_whitespace()
+    end,
+})
+
 -- `nvim -` has no file name to detect the filetype by.
 -- Neovim detects shebangs, <?xml, HTML and diffs in stdin.
 vim.api.nvim_create_autocmd("StdinReadPost", {
