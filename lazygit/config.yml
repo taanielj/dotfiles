@@ -1,3 +1,8 @@
+gui:
+  # 'auto' draws the graph with branch drawing symbols (U+F5D0-F60D) in terminals
+  # that report Ghostty or kitty. The Herdr app reports Ghostty but can't draw them.
+  commitGraphStyle: classic
+
 git:
   diffRenderers:
     # delta ignores COLUMNS and needs lazygit's panel width as --width
@@ -22,9 +27,13 @@ customCommands:
       case "$B" in main|master) O "$U"; exit ;; esac;
       H=$(printf '%s\n' "$U" | sed -E 's#^[a-z]+://##; s#^[^@/]*@##; s#[/:].*##');
       if command -v glab >/dev/null 2>&1 && [ -n "$(glab config get token --host "$H" 2>/dev/null)" ]; then
-      glab mr view --web "$B" 2>/dev/null || O "$U/-/merge_requests/new?merge_request[source_branch]=$B"; exit; fi;
+      E=$(glab mr view --web "$B" 2>&1) || case "$E" in
+      *"no open merge request available"*) O "$U/-/merge_requests/new?merge_request[source_branch]=$B" ;;
+      *) printf '%s\n' "$E"; exit 1 ;; esac; exit; fi;
       case "$U" in
-      *github*) if command -v gh >/dev/null 2>&1; then gh pr view --web "$B" 2>/dev/null || gh pr create --web --head "$B"; else O "$U/compare/$B?expand=1"; fi ;;
+      *github*) if command -v gh >/dev/null 2>&1; then E=$(gh pr view --web "$B" 2>&1) || case "$E" in
+      *"no pull requests found"*) gh pr create --web --head "$B" ;;
+      *) printf '%s\n' "$E"; exit 1 ;; esac; else O "$U/compare/$B?expand=1"; fi ;;
       *gitlab*) O "$U/-/merge_requests/new?merge_request[source_branch]=$B" ;;
       *) O "$U/compare/$B?expand=1" ;;
       esac
@@ -36,9 +45,10 @@ customCommands:
       U=$(git remote get-url origin | sed -E 's#^git@([^:]+):#https://\1/#; s#\.git$##');
       H=$(printf '%s\n' "$U" | sed -E 's#^[a-z]+://##; s#^[^@/]*@##; s#[/:].*##');
       if command -v glab >/dev/null 2>&1 && [ -n "$(glab config get token --host "$H" 2>/dev/null)" ]; then
-      glab mr list --all --per-page 100 -F json --jq '.[] | select(.source_project_id == .target_project_id) | "\(.source_branch)\t!\(.iid) \(.state)\t\(.title)"';
-      else gh pr list --state all --limit 100 --json headRefName,isCrossRepository,number,state,title --jq '.[] | select(.isCrossRepository | not) | "\(.headRefName)\t#\(.number) \(.state)\t\(.title)"'; fi |
-      while IFS="$(printf '\t')" read -r B N T; do
+      L=$(glab mr list --all --per-page 100 -F json --jq '.[] | select(.source_project_id == .target_project_id) | "\(.source_branch)\t!\(.iid) \(.state)\t\(.title)"' 2>&1);
+      else L=$(gh pr list --state all --limit 100 --json headRefName,isCrossRepository,number,state,title --jq '.[] | select(.isCrossRepository | not) | "\(.headRefName)\t#\(.number) \(.state)\t\(.title)"' 2>&1); fi
+      || { printf '%s\n' "$L"; exit 1; };
+      printf '%s\n' "$L" | while IFS="$(printf '\t')" read -r B N T; do
       case " $SEEN " in *" $B "*) continue ;; esac; SEEN="$SEEN $B";
       if git show-ref --quiet --verify "refs/heads/$B"; then printf '%s  %s  %s\n' "$N" "$B" "$T"; fi; done
     output: log
