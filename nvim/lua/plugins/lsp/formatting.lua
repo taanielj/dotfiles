@@ -30,6 +30,11 @@ local formatters_by_ft = {
     sql = { "sqlfmt" },
     jinja = { "sqlfmt" },
     go = { "golangci-lint" },
+    -- a project's google or palantir format; otherwise jdtls, with the project's Eclipse profile if it has one
+    java = function(bufnr)
+        local format = require("lsp.java_format").resolve(bufnr)
+        return format and format.cli and { format.cli } or {}
+    end,
     -- phpactor formats PHP but leaves whitespace-only lines
     php = { "trim_whitespace", lsp_format = "first" },
 }

@@ -38,8 +38,14 @@ return {
                 if require("lsp.scala").is_project() then
                     return
                 end
-                local root_dir = require("lsp.java").root(args.buf)
-                require("jdtls").start_or_attach(vim.tbl_extend("force", opts, { root_dir = root_dir }))
+                local config = vim.tbl_extend("force", opts, { root_dir = require("lsp.java").root(args.buf) })
+                local format = require("lsp.java_format").resolve(args.buf)
+                if format and format.eclipse then
+                    config = vim.tbl_deep_extend("force", config, {
+                        settings = { java = { format = { settings = { url = format.eclipse } } } },
+                    })
+                end
+                require("jdtls").start_or_attach(config)
             end,
             group = vim.api.nvim_create_augroup("nvim-jdtls", { clear = true }),
         })
