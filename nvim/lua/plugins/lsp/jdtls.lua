@@ -8,11 +8,11 @@ return {
 
         return {
             cmd = { jdtls_path, "-data", workspace_dir },
-            root_dir = vim.fs.root(0, { "mvnw", "pom.xml", "gradlew", "build.gradle", ".git" }),
             -- nvim-jdtls starts jdtls with vim.lsp.start, which skips the vim.lsp.config("*") defaults
             capabilities = require("lsp.capabilities").get(),
             settings = {
                 java = {
+                    settings = { url = vim.fs.joinpath(vim.fn.stdpath("config"), "jdtls", "settings.prefs") },
                     signatureHelp = { enabled = true },
                     completion = {
                         favoriteStaticMembers = {
@@ -34,11 +34,12 @@ return {
     config = function(_, opts)
         vim.api.nvim_create_autocmd("FileType", {
             pattern = "java",
-            callback = function()
+            callback = function(args)
                 if require("lsp.scala").is_project() then
                     return
                 end
-                require("jdtls").start_or_attach(opts)
+                local root_dir = require("lsp.java").root(args.buf)
+                require("jdtls").start_or_attach(vim.tbl_extend("force", opts, { root_dir = root_dir }))
             end,
             group = vim.api.nvim_create_augroup("nvim-jdtls", { clear = true }),
         })

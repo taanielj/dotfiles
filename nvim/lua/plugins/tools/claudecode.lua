@@ -1,12 +1,15 @@
 -- Inside herdr, herdr-agents.nvim calls claudecode.setup() itself with its pane
 -- provider. A second setup() here would start the server twice. Inside the
--- Herdr app, lib/claude_app_terminal.lua is the pane provider.
+-- Herdr app or Rex, Claude runs in a pane through this module's own provider.
 local inside_herdr = require("lib.herdr").inside()
 
-local inside_app = require("lib.herdr_app").inside()
+---@type string? the pane provider's module, nil outside the Herdr app and Rex
+local provider = (require("lib.herdr_app").inside() and "lib.claude_app_terminal")
+    or (require("lib.rex").inside() and "lib.claude_rex_terminal")
+    or nil
 
--- Keys that depend on where Claude runs. Inside herdr or the Herdr app, a prompt
--- about the lines under the cursor goes to the Claude pane.
+-- Keys that depend on where Claude runs. Inside herdr, the Herdr app or Rex, a
+-- prompt about the lines under the cursor goes to the Claude pane.
 local pane_keys = {
     {
         "<leader>ap",
@@ -16,8 +19,8 @@ local pane_keys = {
     },
     { "<leader>ae", function() require("ui.claude_editor").toggle() end, desc = "Toggle Claude prompt draft" },
 }
--- Outside herdr and the Herdr app, Claude is a snacks window with layouts,
--- which the pane providers ignore.
+-- Elsewhere, Claude is a snacks window with layouts, which the pane providers
+-- ignore.
 local window_keys = {
     -- A layout applies on a fresh open; close Claude first to switch.
     {
@@ -30,7 +33,7 @@ local window_keys = {
         desc = "Toggle Claude (float)",
     },
 }
-local host_keys = (inside_herdr or inside_app) and pane_keys or window_keys
+local host_keys = (inside_herdr or provider) and pane_keys or window_keys
 
 return {
     "coder/claudecode.nvim",
@@ -40,12 +43,12 @@ return {
         if inside_herdr then
             return
         end
-        if not inside_app then
+        if not provider then
             return require("claudecode").setup(opts)
         end
         require("claudecode").setup(vim.tbl_deep_extend("force", opts, {
             port_range = require("lib.claude_port").port_range(),
-            terminal = { provider = require("lib.claude_app_terminal") },
+            terminal = { provider = require(provider) },
         }))
         require("lib.claude_port").track()
         require("lib.claude_ide_name").setup()

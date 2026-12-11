@@ -48,7 +48,7 @@ return {
     "https://gitlab.com/schrieveslaach/sonarlint.nvim",
     ft = { "python", "java" },
     config = function()
-        require("sonarlint").setup({
+        local config = {
             server = {
                 cmd = {
                     mason.path("bin/sonarlint-language-server"),
@@ -63,6 +63,17 @@ return {
                 end,
             },
             filetypes = { "python", "java" },
+        }
+        -- sonarlint.nvim reads config.root_dir in a FileType autocmd that setup() adds.
+        -- This one is created before it, to set the root first.
+        -- Java buffers get jdtls's root; nil falls back to the .git root.
+        vim.api.nvim_create_autocmd("FileType", {
+            pattern = config.filetypes,
+            callback = function(args)
+                config.root_dir = vim.bo[args.buf].filetype == "java" and require("lsp.java").root(args.buf) or nil
+            end,
+            group = vim.api.nvim_create_augroup("sonarlint-root", { clear = true }),
         })
+        require("sonarlint").setup(config)
     end,
 }

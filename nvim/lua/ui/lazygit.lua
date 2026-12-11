@@ -3,6 +3,8 @@
 --   same lazygit from every pane.
 -- - Inside the Herdr app, in the app's lazygit dialog (prefix+g,
 --   herdr/app/mods/keys).
+-- - Inside Rex, in Rex's floating lazygit layer (prefix+g, ~/.config/rex/init.lua),
+--   in nvim's directory.
 -- - Elsewhere, in a snacks float. <leader>gG opens that float anywhere.
 local M = {}
 
@@ -48,6 +50,11 @@ function M.open()
     local app = require("lib.herdr_app")
     if app.inside() then
         app.run("keys.lazygit")
+        return
+    end
+    local rex = require("lib.rex")
+    if rex.inside() then
+        rex.run("lazygit", { cwd = vim.fn.getcwd() })
         return
     end
     local herdr = require("lib.herdr")

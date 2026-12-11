@@ -8,6 +8,7 @@ GLOBAL_TOOLS=(
     "gh@2" # from upstream because Ubuntu's archive has an older version
     "go@1.27.3"
     "java@zulu-27"
+    "maven@3.10.2"
     "node@26.13.0"
     "php@8.6.0"
     "poetry@2.5.1"

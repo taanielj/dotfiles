@@ -26,7 +26,7 @@ return {
                     topdelete = { text = "‾" },
                     changedelete = { text = "~" },
                     untracked = { text = "┆" },
-                },
+           },
                 current_line_blame = true,
                 current_line_blame_formatter = inline_blame,
                 current_line_blame_formatter_nc = inline_blame,

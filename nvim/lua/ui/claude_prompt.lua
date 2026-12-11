@@ -1,6 +1,6 @@
 -- A prompt about the cursor line or the visual selection, typed into the
--- Claude pane connected to this nvim. Works only inside herdr or the Herdr app,
--- which submit the text to the pane (lib/pane_host.lua).
+-- Claude pane connected to this nvim. Works only inside the herdr TUI, the Herdr
+-- app or Rex, which submit the text to the pane (lib/pane_host.lua).
 local M = {}
 
 ---@param first integer

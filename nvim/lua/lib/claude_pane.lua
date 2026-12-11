@@ -1,4 +1,4 @@
--- Finds the herdr or Herdr app panes of the Claude sessions connected to this
+-- Finds the herdr, Herdr app or Rex panes of the Claude sessions connected to this
 -- nvim's claudecode server. Looking up the processes on the server's open
 -- connections finds a session attached with /ide as well as one this nvim
 -- started.

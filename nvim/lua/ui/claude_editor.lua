@@ -1,6 +1,7 @@
--- Claude Code's external editor, run by the nvim in the same herdr tab or Herdr
--- app tab as Claude.
--- - herdr/bin/herdr-nvim.sh is the wrapper Claude runs as its editor.
+-- Claude Code's external editor, run by the nvim in the same tab as Claude in
+-- the herdr TUI, the Herdr app or Rex (lib/pane_host.lua).
+-- - claude-nvim (claude/bin/claude-nvim.sh in the notes repo) is the wrapper
+--   Claude runs as its editor.
 -- - The wrapper calls `edit` for ctrl+g and `view` for ctrl+o v through this
 --   nvim's server socket.
 -- - ctrl+g opens the repo's prompt draft, .scratch/prompt.md.
@@ -208,8 +209,12 @@ end
 ---@param prompt_file string
 ---@param done_fifo string
 ---@param claude_pane string
----@return integer 1, which tells the wrapper that nvim took the file
+---@return integer 1 when nvim took the file, 0 when the wrapper should run its own nvim
 function M.edit(prompt_file, done_fifo, claude_pane)
+    -- In tmux there is no pane to focus; the wrapper runs its own nvim
+    if not host() then
+        return 0
+    end
     -- Cancel the edit another Claude in this tab may still be waiting on
     end_pending_edit(nil)
     local buf = load_draft()
@@ -228,8 +233,11 @@ end
 ---doesn't wait for the split to close. Another ctrl+o v replaces the split's
 ---transcript with a fresh copy.
 ---@param path string
----@return integer 1, which tells the wrapper that nvim took the file
+---@return integer 1 when nvim took the file, 0 when the wrapper should run its own nvim
 function M.view(path)
+    if not host() then
+        return 0
+    end
     local buf = vim.fn.bufadd(path)
     vim.fn.bufload(buf)
     vim.b[buf].claude_transcript = true

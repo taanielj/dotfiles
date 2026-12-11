@@ -7,7 +7,7 @@ HERDR_BIN="$HOME/.local/bin/herdr"
 
 # The Herdr app's mods and Claude Code's EDITOR setting call these scripts by
 # bare name. Claude's settings env doesn't expand paths.
-SHARED_BIN=(herdr-nvim herdr-open herdr-netspeed herdr-sysmon herdr-weather herdr-sync)
+SHARED_BIN=(herdr-open herdr-netspeed herdr-sysmon herdr-weather herdr-sync)
 
 APP_HOME="$HOME/.config/herdr-app"
 # The app reads these paths from its home and keeps its own state in the rest of the home.

@@ -21,7 +21,14 @@ return {
             probe:bind("127.0.0.1", 0)
             local port = probe:getsockname().port
             probe:close()
-            require("livepreview.config").set({ port = port })
+            local opts = { port = port }
+            -- Inside Rex the preview opens in a rexweb browser pane beside nvim's pane
+            -- (github.com/acoyfellow/rexweb). Elsewhere it opens the default browser.
+            local rexweb = vim.fn.exepath("rexweb")
+            if require("lib.rex").inside() and rexweb ~= "" then
+                opts.browser = vim.fn.shellescape(rexweb) .. " open"
+            end
+            require("livepreview.config").set(opts)
         end,
         keys = {
             -- always start, because a closed browser tab leaves the server up and a toggle would stop it

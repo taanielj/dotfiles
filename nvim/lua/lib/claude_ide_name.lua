@@ -1,6 +1,7 @@
 -- claudecode.nvim writes the name "Neovim" into the lock file of every nvim,
 -- and /ide then shows identical entries. The lock file name becomes "Neovim",
--- the herdr workspace or Herdr app space, the tab and the current file, joined with " · ".
+-- the herdr workspace, Herdr app space or Rex session, the tab and the current
+-- file, joined with " · ".
 local M = {}
 
 local workspace_label

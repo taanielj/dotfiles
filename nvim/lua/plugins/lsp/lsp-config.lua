@@ -67,8 +67,22 @@ return {
                 callback = function(event)
                     local map = require("lib.keymap").buffer_mapper(event.buf, "LSP: ")
 
+                    -- sonarlint attaches to Java buffers long before jdtls, and telescope then
+                    -- blames the server for not supporting the method.
+                    local function jdtls_missing()
+                        return vim.bo.filetype == "java"
+                            and not require("lsp.scala").is_project()
+                            and #vim.lsp.get_clients({ bufnr = 0, name = "jdtls" }) == 0
+                    end
+
                     local function builtin(picker)
-                        return function() require("telescope.builtin")[picker]() end
+                        return function()
+                            if vim.startswith(picker, "lsp_") and jdtls_missing() then
+                                vim.notify("jdtls hasn't loaded", vim.log.levels.WARN)
+                                return
+                            end
+                            require("telescope.builtin")[picker]()
+                        end
                     end
                     map("n", "gd", builtin("lsp_definitions"), "Go to definition")
                     map("n", "gi", builtin("lsp_implementations"), "Go to implementation")

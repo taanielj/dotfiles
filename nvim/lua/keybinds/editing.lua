@@ -8,6 +8,7 @@ map({
     { { "n", "i", "v" }, "<C-s>",                      "<Cmd>w<CR>",                                    "Save file" },
     { "n",               "<C-q>",                      "<C-v>",                                         "Visual block" },
     { "n",               "<Esc>",                      "<Cmd>nohlsearch<CR>",                           "Clear search highlight" },
+    { "n",               "yY",                         "<Cmd>%y<CR>",                                   "Yank buffer" },
 
     { "n",               "<C-Up>",                     ":silent! m .-2<CR>==",                          "Move line up" },
     { "n",               "<C-Down>",                   ":silent! m .+1<CR>==",                          "Move line down" },

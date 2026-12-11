@@ -1,0 +1,5 @@
+# Eclipse settings jdtls applies to every workspace. Eclipse wraps comments at 80 by default
+# and puts a Javadoc <p> on a line of its own.
+org.eclipse.jdt.core.formatter.lineSplit=120
+org.eclipse.jdt.core.formatter.comment.line_length=120
+org.eclipse.jdt.core.formatter.comment.format_html=false
