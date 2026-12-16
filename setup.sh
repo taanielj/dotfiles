@@ -22,6 +22,8 @@ SETUP_SCRIPTS=(
 [[ "$OSTYPE" != "darwin"* ]] && SETUP_SCRIPTS+=("$REPO_ROOT/setup/clipboard.sh")
 [[ "$OSTYPE" == "linux-gnu"* ]] && SETUP_SCRIPTS+=("$REPO_ROOT/setup/superfile.sh")
 [[ -n "$WSL_DISTRO_NAME" ]] && SETUP_SCRIPTS+=("$REPO_ROOT/setup/win32yank.sh")
+# "All" asks which of these to install, since few people want four terminals
+TERMINALS=(kitty ghostty wezterm rex)
 
 show_help() {
     cat <<EOF
@@ -89,11 +91,40 @@ show_banner() {
         log "  • Rust tools (cargo packages like eza, ripgrep, bat)"
         log "  • Git TUI (lazygit)"
         log "  • Terminal workspace manager (herdr, and the Herdr app on macOS)"
-        [[ "$OSTYPE" == "darwin"* ]] && log "  • Terminal emulators (kitty, ghostty, wezterm, Rex), Karabiner-Elements and Hammerspoon"
+        [[ "$OSTYPE" == "darwin"* ]] && log "  • Terminal emulators of your choice (kitty, ghostty, wezterm, Rex), Karabiner-Elements and Hammerspoon"
         [[ "$OSTYPE" != "darwin"* ]] && log "  • Clipboard shims (pbcopy, pbpaste)"
         [[ -n "$WSL_DISTRO_NAME" ]] && log "  • Windows clipboard tool (win32yank)"
         echo ""
+        show_heads_up
     fi
+}
+
+show_heads_up() {
+    title "Heads-up: these are opinionated dotfiles"
+    echo ""
+    log "In zsh, after setup:"
+    log "  • cat, less and more run bat, and '<command> --help' output is piped through bat"
+    log "  • ls and tree run eza, vim runs nvim, x exits the shell"
+    log "  • CORRECT is on: zsh offers to fix a mistyped command before running it"
+    log "  • OMZ's git plugin adds its aliases (gst, gco, gp, ...)"
+    log "Elsewhere:"
+    log "  • git gets global defaults (pull.rebase, rerere, zdiff3 conflicts, ...) for keys you have not set"
+    log "  • An existing config is moved to <file>.backup.<epoch> and comes back on teardown"
+    log "  • Machine-local shell config goes in ~/.zshrc.local, which stays out of the repo"
+    echo ""
+}
+
+# Drops the terminals left unpicked from selected_files
+pick_terminals() {
+    local picked file name kept=()
+    log "Choose terminal emulators to install (TAB for several, ESC for none):"
+    picked=$(interactive_multi_choice "Terminals: " "${TERMINALS[@]}")
+    for file in "${selected_files[@]}"; do
+        name=$(basename "$file" .sh)
+        [[ " ${TERMINALS[*]} " == *" $name "* ]] && ! grep -qx "$name" <<<"$picked" && continue
+        kept+=("$file")
+    done
+    selected_files=("${kept[@]}")
 }
 
 teardown_scripts() {
@@ -125,6 +156,7 @@ select_scripts() {
     "All")
         log "Running all setup scripts..."
         selected_files=("${SETUP_SCRIPTS[@]}")
+        if [[ "$OSTYPE" == "darwin"* ]]; then pick_terminals; fi
         ;;
     "Custom")
         log "Select which setup scripts to run:"
@@ -182,9 +214,9 @@ run_teardown() {
 main() {
     parse_args "$@"
 
-    [[ "$MODE" != "teardown" ]] && select_scripts
-
     show_banner
+
+    [[ "$MODE" != "teardown" ]] && select_scripts
 
     if [[ "$MODE" == "teardown" ]]; then
         teardown_scripts
