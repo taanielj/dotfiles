@@ -45,7 +45,7 @@ Each script installs and configures one component and knows how to undo itself:
 - [win32yank](setup/win32yank.sh): Windows clipboard tool behind the shims and nvim, WSL only
 - [superfile](setup/superfile.sh): the superfile file manager from its release tarball, Linux only. On macOS, brew installs superfile.
 - [kitty](setup/kitty.sh), [ghostty](setup/ghostty.sh) and [wezterm](setup/wezterm.sh): terminal emulators installed as casks, macOS only
-- [karabiner](setup/karabiner.sh): [karabiner.json](karabiner/karabiner.json) for Karabiner-Elements, macOS only
+- [karabiner](setup/karabiner.sh): the [karabiner](karabiner) directory for Karabiner-Elements, linked whole because the app rewrites karabiner.json in place, macOS only
 - [hammerspoon](setup/hammerspoon.sh): [init.lua](hammerspoon/init.lua) for Hammerspoon, macOS only
   - cmd+hjkl moves window focus.
   - alt+hjkl resizes windows.
