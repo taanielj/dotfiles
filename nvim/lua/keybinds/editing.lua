@@ -8,7 +8,6 @@ map({
     { { "n", "i", "v" }, "<C-s>",                      "<Cmd>w<CR>",                                    "Save file" },
     { "n",               "<C-q>",                      "<C-v>",                                         "Visual block" },
     { "n",               "<Esc>",                      "<Cmd>nohlsearch<CR>",                           "Clear search highlight" },
-    { "n",               "yY",                         "<Cmd>%y<CR>",                                   "Yank buffer" },
 
     { "n",               "<C-Up>",                     ":silent! m .-2<CR>==",                          "Move line up" },
     { "n",               "<C-Down>",                   ":silent! m .+1<CR>==",                          "Move line down" },
@@ -92,6 +91,15 @@ map({
     { "n",               "<leader>cd",                 "<Cmd>Copilot disable<CR>",                      "Copilot disable" },
     { "n",               "<leader>ce",                 "<Cmd>Copilot enable<CR>",                       "Copilot enable" },
 })
+
+-- A yY mapping would make y wait timeoutlen for the Y; reading the next key
+-- here waits as long as the yank operator does. Remapped so the key can start
+-- an operator-pending mapping (ih, af).
+vim.keymap.set("n", "<Plug>(yank)", "y")
+vim.keymap.set("n", "y", function()
+    local key = vim.fn.getcharstr()
+    return key == "Y" and "<Cmd>%y<CR>" or "<Plug>(yank)" .. key
+end, { expr = true, remap = true, desc = "Yank, or yY: yank buffer" })
 
 -- While the built-in gcc exists, gc waits timeoutlen for it
 local toggle_comment_line = vim.fn.maparg("gcc", "n", false, true).callback
