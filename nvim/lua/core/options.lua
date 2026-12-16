@@ -25,6 +25,11 @@ vim.opt.listchars = {
 vim.opt.inccommand = "split"
 vim.opt.termguicolors = true
 
+-- Rex names the pane after this instead of "Neovim ~/full/path"
+if vim.env.TERM_PROGRAM == "rex" then
+    require("lib.rex_title").setup()
+end
+
 vim.opt.textwidth = 120
 vim.opt.colorcolumn = "+1"
 

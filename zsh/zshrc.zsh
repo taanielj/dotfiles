@@ -90,6 +90,76 @@ export COLORTERM=truecolor
 _prompt_cursor_bar() { printf '\e[5 q' }
 precmd_functions+=(_prompt_cursor_bar)
 
+# Rex's own title spells out the full path. In a repo, name the pane after the repo instead,
+# as nvim's lib/rex_title.lua and Claude's rex/bin/claude-title.sh do.
+if [[ $TERM_PROGRAM == rex ]]; then
+    _rex_set_title() { print -rn -- $'\e]2;'"$1"$'\a' }
+
+    # The branch, when it isn't the repo's default (origin/HEAD, else main or master).
+    # nvim's lib/rex_title.lua follows the same rule.
+    _rex_branch() {
+        local branch default
+        branch=$(git symbolic-ref -q --short HEAD 2>/dev/null) || return
+        default=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)
+        if [[ -n $default ]]; then
+            [[ $branch == ${default#origin/} ]] && return
+        else
+            [[ $branch == (main|master) ]] && return
+        fi
+        print -r -- $branch
+    }
+
+    # The repo's folder name, a worktree taking its main checkout's: the common dir is that
+    # checkout's .git. Fails outside a repo and in a bare one.
+    _rex_repo_name() {
+        local common
+        common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return
+        [[ $common == */.git ]] || return
+        print -r -- ${common:h:t}
+    }
+
+    # In a repo: its name, then the branch when it isn't the default. Elsewhere: the path.
+    _rex_title() {
+        local repo branch
+        if repo=$(_rex_repo_name); then
+            branch=$(_rex_branch)
+            _rex_set_title "$repo${branch:+ · $branch}"
+        else
+            _rex_set_title "${PWD/#$HOME/~}"
+        fi
+    }
+    precmd_functions+=(_rex_title)
+
+    # _rex_kube_cluster [context]: the context, else the kubeconfig's current one, shortened
+    # to the cluster as the prompt shows it
+    _rex_kube_cluster() {
+        local ctx=$1 f line
+        # Read the kubeconfig rather than run kubectl, which delays the command by ~0.1s
+        for f in ${(s.:.)${KUBECONFIG:-$HOME/.kube/config}}; do
+            [[ -z $ctx && -r $f ]] || continue
+            line=${(M)${(f)"$(<$f)"}:#current-context:*}
+            ctx=${${line#current-context:}//[\"\' ]/}
+        done
+        ctx=${ctx##*:cluster/}
+        print -r -- ${ctx#gke_*_*_}
+    }
+
+    # A running command keeps the prompt's title unless it sets its own: name it instead.
+    # Long-running kube commands (k9s, stern and the kubernetes.zsh helpers that follow
+    # logs or exec in) get their starting cluster. kl retitles itself once it has a pod.
+    _rex_title_command() {
+        local words=(${(z)1}) title ctx
+        title=$words[1]
+        if [[ $title == (k9s|stern|kl|ke|s|sj|sg|sd|sc) ]]; then
+            ctx=${words[${words[(i)--context]}+1]}
+            [[ -z $ctx ]] && ctx=${${(M)words:#--context=*}#--context=}
+            title+=" $(_rex_kube_cluster "$ctx")"
+        fi
+        _rex_set_title "$title"
+    }
+    preexec_functions+=(_rex_title_command)
+fi
+
 # Exempt a command from CORRECT with: alias foo='nocorrect foo'
 setopt CORRECT
 

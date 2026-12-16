@@ -84,6 +84,9 @@ kl() {
     local pod query
     (( $# )) && { query=$1; shift }
     pod=$(_k8s_pick pod --exact --select-1 --exit-0 ${query:+--query="$query"}) || return
+    # In Rex, name the pane after what it follows; zshrc's title knew only the cluster
+    (( $+functions[_rex_set_title] )) &&
+        _rex_set_title "kl $pod $(_rex_kube_cluster)/$(kubectl config view --minify -o jsonpath='{..namespace}' 2>/dev/null)"
     kubectl logs "$pod" -f "$@" | jsonl
 }
 
