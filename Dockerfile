@@ -5,23 +5,15 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-RUN useradd -m -s /bin/bash ubuntu-dev && \
-    echo "ubuntu-dev ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/test && \
+RUN useradd -m -s /bin/bash debian-dev && \
+    echo "debian-dev ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/test && \
     chmod 0440 /etc/sudoers.d/test
 
+COPY --chown=debian-dev:debian-dev . /home/debian-dev/dotfiles
 
-# pre-install dependencies for building python
-RUN apt-get -y update && \
-    apt-get -y install build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev curl git \
-    libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
-
-COPY --chown=ubuntu-dev:ubuntu-dev . /home/ubuntu-dev/dotfiles
-
-USER ubuntu-dev
+USER debian-dev
 # No ssh keys in the image, so fetch over https
-RUN cd /home/ubuntu-dev/dotfiles && \
+RUN cd /home/debian-dev/dotfiles && \
     git remote set-url origin https://github.com/taanielj/dotfiles
 
 ENV TERM=xterm-256color

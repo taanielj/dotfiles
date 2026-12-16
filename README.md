@@ -55,7 +55,7 @@ The [Dockerfile](Dockerfile) and [compose.yaml](compose.yaml) build a throwaway 
 
 ```bash
 docker compose up -d --build
-docker compose exec ubuntu-dev bash
+docker compose exec debian-dev bash
 ```
 
 ## Teardown

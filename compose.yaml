@@ -1,6 +1,6 @@
 services:
-  ubuntu-dev:
+  debian-dev:
     build: .
-    container_name: ubuntu-dev
+    container_name: debian-dev
     entrypoint: tail -f /dev/null
-    working_dir: /home/ubuntu-dev/dotfiles
+    working_dir: /home/debian-dev/dotfiles
